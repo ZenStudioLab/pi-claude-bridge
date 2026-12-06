@@ -1,5 +1,9 @@
 # Changelog
 
+## UNRELEASED
+
+- **Add: claude-fable-5-2 at 1M** — sent as `claude-fable-5-2[1m]` on every plan, like fable-5 and fable-5-1. Not measured with `diag/context-size.mjs`; if the plan lacks entitlement the `[1m]` id is rejected, so move it out of `MEASURED_ONE_M` or use `forceTwoHundredK`.
+
 ## 0.9.3 — 2026-10-13
 
 - **Remove: compaction and branch-summary takeovers (#189)** — pi runs them natively; the bridge routes summary calls to its isolated path. Other compaction extensions should now work. Resolves #115. Thanks @sonSunnoi.
