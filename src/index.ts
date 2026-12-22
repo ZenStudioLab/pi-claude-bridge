@@ -29,6 +29,7 @@ import { updateUsage, type SdkUsage } from "./usage.js";
 import { rateLimitResponse } from "./rate-limit.js";
 import { BRIDGE_VERSION, packageVersion, setTraceNotifier, traceAssertReady, traceEvent, traceId, traceInput, traceQueryStart, traceSignalId, traceSnapshot, traceStrict } from "./cache-trace.js";
 import { DEBUG, debug, makeCliDebugOptions, moduleInstanceId } from "./debug.js";
+import { refusalNotice } from "./refusal.js";
 import { bundledClaudeExecutable, CC_CHILD_ENV, ccChildEnv, CLAUDE_MD_EXCLUDES, errorMessage, REASONING_TO_EFFORT, resultErrorText } from "./cc-child.js";
 
 /** Unconditional diagnostic dump — for "should never happen" paths. Creates pi's agent
@@ -1611,6 +1612,13 @@ async function consumeQuery(
 				}
 			}
 			continue;
+		}
+		// A safety refusal: Claude Code retried on another model or ended the turn.
+		// Told before the stream guard, since it can land after a turn's stream ended.
+		const refusal = refusalNotice(message as any);
+		if (refusal) {
+			debug("consumeQuery: refusal", (message as any).subtype, (message as any).api_refusal_category ?? "");
+			piUI?.notify(refusal, "warning");
 		}
 		if (message.type === "system" && message.subtype === "init") {
 			capturedSessionId = message.session_id;

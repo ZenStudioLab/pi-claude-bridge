@@ -2,6 +2,7 @@
 
 ## UNRELEASED
 
+- **Fix: say when a safety check stops a reply** — Claude Code's refusal messages now show a notice naming the stopped model, the check's category and, after a fallback, the model that answered instead.
 - **Add: Claude Opus 5.6 and Sonnet 5.6 run with 1M context** — They appear in `/model` with pi 1.11.0 or later.
 - **Bump: Claude Agent SDK 0.3.354** — Its bundled Claude Code 2.1.354 supports Opus 5.6.
 
