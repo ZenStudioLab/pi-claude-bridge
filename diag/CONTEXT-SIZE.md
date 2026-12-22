@@ -123,6 +123,14 @@ reports the same max output as each Fable sibling: 128K for Mythos 5.2 and
 Fable 5.2, 64K for Mythos 5.1 and Fable 5.1. Mythos is access-gated, so the
 Pro columns can only be filled by an account in one of Anthropic's programs.
 
+Measured 2026-12-22, Team plan with no Extra Usage credits: Opus 5.6 serves 1M
+from both the bare id and `[1m]`, with 128K max output. SDK 0.3.354 (bundled
+Claude Code 2.1.354), same options and auth; the run's rate-limit event reports
+`overageDisabledReason: "out_of_credits"`. The table has no Team column, and
+Opus 5.6 is not yet measured on Pro or Max. Raw run:
+`.test-output/context-size/max-2026-12-22T01-55-28-678Z.json` (the `max` label
+was passed by mistake; `organizationType` is `claude_team`).
+
 † **Inferred, not directly measured.** The Pro-credits-off run predates
 error-field capture; its three rejected `[1m]` rows have no recorded HTTP status
 or error text. `opus-4-6[1m]` was confirmed 429 via a separate one-off dump;

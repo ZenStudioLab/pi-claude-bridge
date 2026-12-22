@@ -71,7 +71,7 @@ it("pi runs tools with Claude Code's converted arguments and the next prompt reu
 	const user = (content) => ({ role: "user", content, timestamp: 1 });
 	const first = await call([user("call the tools")]);
 	assert.deepEqual(first.content.filter((b) => b.type === "toolCall").map((b) => b.arguments), [
-		{ display: { name: "step 1" }, count: 5, enabled: true, note: "café" },
+		{ display: { name: "step 1" }, count: 5, enabled: true, note: "caf\\u00e9" }, // passed through as written since CC 2.1.354
 		{ path: "a.txt", edits: [{ oldText: "a", newText: "b" }] },
 	]);
 	const results = first.content.filter((b) => b.type === "toolCall")

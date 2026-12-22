@@ -130,7 +130,7 @@ it("a call a permissions.deny rule rejects before pi gets it fails the turn", { 
 	const s = session("pi-deny", { permissions: { deny: ["mcp__custom-tools__probe"] } }, [[{ name: "probe" }]]);
 	const message = await s.call();
 	assert.equal(message.stopReason, "error");
-	assert.match(message.errorMessage, /"probe" before pi started running it.*Permission to use mcp__custom-tools__probe has been denied/);
+	assert.match(message.errorMessage, /"probe" before pi started running it.*No such tool available: mcp__custom-tools__probe/);
 	await s.nextPrompt();
 });
 
