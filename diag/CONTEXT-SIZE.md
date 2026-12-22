@@ -130,6 +130,8 @@ Claude Code 2.1.354), same options and auth; the run's rate-limit event reports
 Opus 5.6 is not yet measured on Pro or Max. Raw run:
 `.test-output/context-size/max-2026-12-22T01-55-28-678Z.json` (the `max` label
 was passed by mistake; `organizationType` is `claude_team`).
+Sonnet 5.6, same day, SDK and account: 1M from both ids, 128K max output. Raw run:
+`.test-output/context-size/team-2026-12-22T04-17-09-492Z.json`.
 
 † **Inferred, not directly measured.** The Pro-credits-off run predates
 error-field capture; its three rejected `[1m]` rows have no recorded HTTP status
