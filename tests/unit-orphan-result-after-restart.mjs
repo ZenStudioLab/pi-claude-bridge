@@ -123,6 +123,15 @@ describe("tool result with no parked query", () => {
 		assert.equal(replyText(reply), "answer after restart");
 	});
 
+	it("an inline resume with tools declares pi's tool server on the command line", async () => {
+		scripts.push({ label: "resumed", steps: [init("cc-declared"), ...text("done"), result("done")] });
+		const tools = [{ name: "read", description: "Read", parameters: { type: "object", properties: {} } }];
+		await streamSimple(model, { messages: [user("read a"), toolCall("toolu_2"), toolResult("toolu_2")], tools },
+			{ sessionId: "pi-declared" }).result();
+		assert.equal(calls[0].resumed, true);
+		assert.deepEqual(JSON.parse(calls[0].options.extraArgs["mcp-config"]), { mcpServers: { "custom-tools": { type: "sdk", name: "custom-tools" } } });
+	});
+
 	it("an alternate Claude Code executable gets the continuation on stdin", async () => {
 		const path = globalConfigPath();
 		mkdirSync(dirname(path), { recursive: true });

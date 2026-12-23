@@ -2064,10 +2064,19 @@ function streamClaudeAgentSdk(model: Model<any>, context: Context, options?: Sim
 		// server for them and waits up to 250ms. Our tools/list handler answers
 		// synchronously, so it always makes it. If the handler ever becomes async, or
 		// CLAUDE_AGENT_SDK_DISABLE_MCP_MANIFESTS=1 is set in pi's environment, CC fetches
-		// the tools later and an inline resume can again start without them. Declaring
-		// the server up front fixed that in a probe on CC 2.1.321:
-		// --mcp-config '{"mcpServers":{"custom-tools":{"type":"sdk","name":"custom-tools"}}}'
-		if (inlinePromptUuid) extraArgs["await-initialize"] = null;
+		// the tools later and an inline resume can again start without them.
+		// Claude Code 2.1.354 also writes an environment note into the conversation, and
+		// on an inline resume it does so before initialize registers the tools: the model
+		// got its tools and a note saying it has none, and refused to call them. Declaring
+		// the server on the command line makes the note right.
+		if (inlinePromptUuid) {
+			extraArgs["await-initialize"] = null;
+			if (mcpServers) {
+				extraArgs["mcp-config"] = JSON.stringify({
+					mcpServers: Object.fromEntries(Object.keys(mcpServers).map((name) => [name, { type: "sdk", name }])),
+				});
+			}
+		}
 		// Opus 4.7 defaults thinking.display to "omitted" (empty thinking text in stream).
 		// Force summarized so thinking_delta events arrive. See anthropics/claude-agent-sdk-python#830.
 		if (effort) extraArgs["thinking-display"] = "summarized";

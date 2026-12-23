@@ -1202,7 +1202,7 @@ test("an inline resume under a custom spawn needs --await-initialize to keep SDK
 	// dispatch before initialize, so stdin is released after 1s.
 	const marker = "SYSTEM-MARKER-306";
 	const cwd = mkdtempSync(join(tmpdir(), "cc-inline-306-contract-"));
-	async function run(awaitInitialize) {
+	async function run(awaitInitialize, declareServer = false) {
 		const requests = [];
 		const api = await stubApi(requests);
 		const session = createSession({ projectPath: cwd, claudeDir: process.env.CLAUDE_CONFIG_DIR, model: MODEL });
@@ -1234,7 +1234,7 @@ test("an inline resume under a custom spawn needs --await-initialize to keep SDK
 						}, 10);
 						return child;
 					},
-					extraArgs: { "strict-mcp-config": null, ...(awaitInitialize ? { "await-initialize": null } : {}) },
+					extraArgs: { "strict-mcp-config": null, ...(awaitInitialize ? { "await-initialize": null } : {}), ...(declareServer ? { "mcp-config": JSON.stringify({ mcpServers: { "custom-tools": { type: "sdk", name: "custom-tools" } } }) } : {}) },
 					env: {
 						...process.env,
 						ANTHROPIC_BASE_URL: api.url,
@@ -1265,6 +1265,8 @@ test("an inline resume under a custom spawn needs --await-initialize to keep SDK
 			deleteSession(session.sessionId, cwd, process.env.CLAUDE_CONFIG_DIR);
 		}
 	}
+	// CC 2.1.354's environment note, written before initialize registers SDK tools.
+	const saysNoTools = (body) => JSON.stringify([body.system, body.messages]).includes("You have no tools that can run commands");
 	const hasProbe = (body) => (body.tools ?? []).some((t) => t.name === "mcp__custom-tools__probe");
 	try {
 		assert.ok(!hasProbe((await run(false)).body), "CC now reads initialize before an inline resume; --await-initialize may be unnecessary");
@@ -1272,6 +1274,10 @@ test("an inline resume under a custom spawn needs --await-initialize to keep SDK
 		assert.ok(hasProbe(body), "--await-initialize did not keep the SDK MCP tools");
 		assert.ok(JSON.stringify(body.system).includes(marker), "--await-initialize did not keep the appended system prompt");
 		assert.ok(!JSON.stringify(body.messages).includes("No response requested.") && !disk.includes("No response requested."), "Claude Code inserted a synthetic reply (#274)");
+		assert.ok(saysNoTools(body), "CC no longer writes the false no-tools note; declaring the server in --mcp-config may be unnecessary");
+		const declared = (await run(true, true)).body;
+		assert.ok(hasProbe(declared), "declaring the server lost the SDK MCP tools");
+		assert.ok(!saysNoTools(declared), "the model is told it has no tools while it has them");
 	} finally {
 		rmSync(cwd, { recursive: true, force: true });
 	}
